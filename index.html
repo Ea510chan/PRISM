@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="PRISM: Prompt-Queried Rotation-Equivariant Representations for Outdoor Point Cloud Registration under Large Rotations">
+    <title>PRISM: Outdoor Point Cloud Registration under Large Rotations</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+    <link rel="stylesheet" href="static/css/style.css">
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+<div class="container">
+
+    <header class="paper-header">
+        <div class="paper-name"><img src="static/images/prism.png" width="512" height="512" alt=""><span>PRISM</span></div>
+        <h1 class="paper-title">
+            <span>Prompt-Queried</span> <span>Rotation-Equivariant</span> Representations for Outdoor Point Cloud Registration under Large Rotations
+        </h1>
+        <p class="paper-venue">Accepted at <strong>AAAI 2027</strong></p>
+        <ul class="paper-authors" aria-label="Authors">
+            <li><a href="https://scholar.google.com/citations?user=iI1UIl8AAAAJ" target="_blank" rel="noopener">Guohao Peng</a><sup>1</sup><sup class="author-role" title="Equal contribution">∗</sup></li>
+            <li><a href="https://scholar.google.com/citations?user=bB8c5TMAAAAJ" target="_blank" rel="noopener">Yichen Zhou</a><sup>1</sup><sup class="author-role" title="Equal contribution">∗</sup><sup class="author-role" title="Corresponding author">†</sup></li>
+            <li><a href="https://scholar.google.com/citations?user=p-xZwusAAAAJ" target="_blank" rel="noopener">Heshan Li</a><sup>1</sup></li>
+            <li><a href="https://github.com/GPPPPP" target="_blank" rel="noopener">Zhipeng Gu</a><sup>1</sup></li>
+            <li><a href="https://scholar.google.com/citations?user=AMqRaH4AAAAJ" target="_blank" rel="noopener">Yanpu Yun</a><sup>1</sup></li>
+            <li><a href="https://wangyuanzhe90.github.io/" target="_blank" rel="noopener">Yuanzhe Wang</a><sup>2</sup></li>
+            <li><a href="https://yfyue-bit.github.io/" target="_blank" rel="noopener">Yufeng Yue</a><sup>3</sup></li>
+            <li><a href="https://scholar.google.com/citations?user=NZNN3WIAAAAJ&amp;hl=en" target="_blank" rel="noopener">Danwei Wang</a><sup>1</sup></li>
+        </ul>
+        <ul class="paper-affiliations" aria-label="Affiliations">
+            <li><sup>1</sup> Nanyang Technological University</li>
+            <li><sup>2</sup> Shandong University</li>
+            <li><sup>3</sup> Beijing Institute of Technology</li>
+        </ul>
+        <p class="paper-notes">
+            <span><sup class="author-role">∗</sup> Equal contribution</span>
+            <span><sup class="author-role">†</sup> Corresponding author: <a href="mailto:yichen003@e.ntu.edu.sg" target="_blank" rel="noopener">yichen003@e.ntu.edu.sg</a></span>
+        </p>
+    </header>
+
+    <!-- ===================== Links ===================== -->
+    <div class="row mt-4">
+        <div class="text-center link-buttons">
+            <!-- TODO: point Paper and arXiv to the paper -->
+            <a class="btn btn-dark disabled" href="#" target="_blank" aria-disabled="true" rel="noopener">
+                <i class="fa-solid fa-file-lines"></i> <span>Paper</span>
+            </a>
+            <a class="btn btn-dark disabled" href="#" target="_blank" aria-disabled="true" rel="noopener">
+                <i class="ai ai-arxiv"></i> <span>arXiv</span>
+            </a>
+            <a class="btn btn-dark" href="https://github.com/3DRegistration/PRISM" target="_blank" rel="noopener">
+                <i class="fab fa-github"></i> <span>Code</span>
+            </a>
+            <button type="button" class="btn btn-dark" disabled aria-label="Weights on Hugging Face (coming soon)">
+                <span aria-hidden="true">🤗</span> Weights
+            </button>
+            <button type="button" class="btn btn-dark" disabled aria-label="Dataset on Hugging Face (coming soon)">
+                <span aria-hidden="true">🤗</span> Dataset
+            </button>
+            <a class="btn btn-bibtex" href="#citation">
+                <i class="fa-solid fa-quote-right" aria-hidden="true"></i> <span>BibTeX</span>
+            </a>
+        </div>
+    </div>
+
+    <p class="paper-summary" id="tldr">
+        <strong>TL;DR</strong>
+        PRISM enables robust outdoor point cloud registration under large rotations: it uses learnable prompts to
+        capture salient patch geometry, generates multi-scale pose hypotheses, and reconstructs super-resolution
+        correspondences for precise alignment.
+    </p>
+
+    <section id="teaser" aria-label="Benchmarks and registration performance">
+        <figure class="teaser-benchmarks" aria-labelledby="benchmark-title">
+            <figcaption class="teaser-heading">
+                <h2 id="benchmark-title">LaRot benchmarks</h2>
+                <p>LaRotKITTI and LaRotNuScenes test registration under large rotations. Relative rotation exceeds 30° in 100% of LaRotKITTI scan pairs and 99.1% of LaRotNuScenes scan pairs, compared with 5.6% on KITTI and 1.8% on nuScenes.</p>
+            </figcaption>
+            <div id="benchmark-fallback">
+                <table class="table table-sm">
+                    <caption>Share of scan pairs by relative rotation</caption>
+                    <thead>
+                        <tr><th scope="col">Rotation</th><th scope="col">KITTI</th><th scope="col">nuScenes</th><th scope="col">LaRotKITTI</th><th scope="col">LaRotNuScenes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">0–30°</th><td>94.4%</td><td>98.2%</td><td>0.0%</td><td>0.9%</td></tr>
+                        <tr><th scope="row">30–60°</th><td>4.5%</td><td>1.6%</td><td>53.9%</td><td>52.7%</td></tr>
+                        <tr><th scope="row">60–180°</th><td>1.1%</td><td>0.2%</td><td>46.1%</td><td>46.4%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="benchmark-explorer" hidden>
+                <div class="teaser-plot">
+                    <div class="benchmark-pair"></div>
+                    <p class="benchmark-range-caption">Hover over a bar segment to compare its share. Click a segment to select its rotation range.</p>
+                </div>
+                <template id="benchmark-card">
+                    <div class="benchmark-card">
+                        <span class="benchmark-split"></span>
+                        <h3></h3>
+                        <img width="250" height="180" alt="">
+                        <div class="benchmark-bar" role="group"></div>
+                        <span class="benchmark-active-range"></span>
+                        <strong class="benchmark-value"></strong>
+                    </div>
+                </template>
+                <div class="teaser-controls">
+                    <div class="benchmark-settings">
+                        <span id="benchmark-dataset-label">Dataset</span>
+                        <div class="benchmark-datasets" role="group" aria-labelledby="benchmark-dataset-label">
+                            <button type="button" data-dataset="KITTI">KITTI</button>
+                            <button type="button" data-dataset="nuScenes">nuScenes</button>
+                        </div>
+                    </div>
+                </div>
+                <output class="visually-hidden" aria-live="polite"></output>
+            </div>
+        </figure>
+        <figure class="teaser-radar" aria-labelledby="performance-title">
+            <figcaption class="teaser-heading">
+                <h2 id="performance-title">PRISM registration performance</h2>
+                <p>PRISM achieves the highest recall across four benchmarks and four cross-dataset tests.</p>
+            </figcaption>
+            <div class="teaser-plot">
+                <div id="recall-chart">
+                    <img src="static/images/registration-recall.svg"
+                         alt="Registration recall across eight settings. PRISM has the highest recall on every axis.">
+                </div>
+                <p class="recall-metric" id="radar-metric"><strong>Registration recall (%)</strong> at rotation error &lt; 1° and translation error &lt; 10 cm.</p>
+                <div class="radar-axis-legend" hidden aria-label="Evaluation settings">
+                    <span>Same dataset</span><span class="cross-key">Cross-dataset</span>
+                </div>
+                <div class="radar-detail">
+                    <output id="radar-reading" aria-live="polite"></output>
+                    <small>Click a point for its recall or the center for all displayed values.</small>
+                </div>
+            </div>
+            <div id="radar-controls" class="teaser-controls" hidden>
+                <div id="radar-methods" role="group" aria-label="Comparison methods"></div>
+            </div>
+            <dialog id="radar-details" aria-labelledby="radar-details-title" aria-describedby="radar-details-thresholds">
+                <form method="dialog">
+                    <h3 id="radar-details-title">Registration recall (%)</h3>
+                    <button type="submit" aria-label="Close recall values">Close</button>
+                </form>
+                <p class="recall-metric" id="radar-details-thresholds">Rotation error &lt; 1° and translation error &lt; 10 cm.</p>
+                <div class="radar-table-wrap"><table aria-labelledby="radar-details-title" aria-describedby="radar-details-thresholds"></table></div>
+            </dialog>
+        </figure>
+    </section>
+
+    <!-- ===================== Interactive viewer ===================== -->
+    <section id="registration-viewer" aria-labelledby="viewer-title">
+        <h2 class="section-title" id="viewer-title">Registration comparison</h2>
+        <div class="viewer-toolbar">
+            <div id="scene-buttons" role="group" aria-label="Choose a scene"></div>
+            <div class="viewer-legend">
+                <span><i class="legend-dot legend-ref"></i>Reference</span>
+                <span><i class="legend-dot legend-src"></i>Source</span>
+            </div>
+        </div>
+        <p class="viewer-hint">Angles show the ground-truth rotation between scans. Views rotate together when idle. Drag to adjust the angle, or scroll or pinch to zoom.</p>
+        <p id="viewer-status" role="status">Loading scenes…</p>
+        <div id="viewer"></div>
+    </section>
+
+    <!-- ===================== Abstract ===================== -->
+    <div class="row mt-4">
+        <div class="col-md-8 mx-auto">
+            <h2 class="section-title" id="abstract">Abstract</h2>
+            <p class="text-justify">
+                Large-rotation outdoor point cloud registration is a critical yet challenging problem for autonomous
+                driving, long-term localization, loop closure, and large-scale mapping, where LiDAR scans may be captured
+                from substantially different viewpoints without a reliable initial pose. In such scenarios, severe
+                rotational discrepancies, sparse long-range geometry, partial overlap, and repetitive outdoor structures
+                jointly make correspondence mining and pose estimation highly unstable. To address these challenges, we
+                propose PRISM, a prompt-queried representation learning framework for robust outdoor point cloud
+                registration under large rotations. PRISM introduces a Prompt-Queried Aggregation module to selectively
+                capture salient intra-patch geometry and construct rotation-aware patch representations. Based on these
+                representations, a Multi-scale Hypothesis Proposer generates pose hypotheses from global, patch, and point
+                levels, combining global geometric consistency with local rotation equivariance. Finally, a
+                Super-Resolution Refinement strategy reconstructs sub-voxel correspondences from original-resolution
+                geometry for high-fidelity pose estimation. Experiments on KITTI and nuScenes demonstrate that PRISM
+                consistently outperforms state-of-the-art methods, with particularly pronounced gains on the
+                large-rotation benchmarks LaRotKITTI and LaRotNuScenes.
+            </p>
+        </div>
+    </div>
+
+    <!-- ===================== Method ===================== -->
+    <div class="row mt-4">
+        <div class="col-md-10 mx-auto">
+            <h2 class="section-title" id="method">Method</h2>
+            <img src="static/images/method.png" class="img-fluid" width="2875" height="667" loading="lazy"
+                 alt="PRISM aligns two input point clouds using prompt-queried patch aggregation, multi-scale pose hypotheses and super-resolution pose refinement.">
+            <div class="row mt-3 g-3">
+                <div class="col-lg-6">
+                    <div class="method-card">
+                        <h5>Prompt-Queried Aggregation (PQA)</h5>
+                        <p>Introduces learnable prompts to extract informative intra-patch geometry.</p>
+                        <div class="module-diagram">
+                            <img src="static/images/pqa.png" width="1618" height="552" loading="lazy"
+                                 alt="Learned prompt queries aggregate point features and coordinates into patch features and anchor candidates.">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="method-card">
+                        <h5>Multi-Scale Hypothesis Proposer (MHP)</h5>
+                        <p>Generates pose hypotheses across three levels of granularity.</p>
+                        <div class="module-diagram">
+                            <img src="static/images/mhp.png" width="1118" height="552" loading="lazy"
+                                 alt="Global, patch and point correspondences yield pose hypotheses that are ranked by inlier support.">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="method-card">
+                        <h5>Super-Resolution Refinement (SRR)</h5>
+                        <p>Reconstructs super-resolution correspondences for final pose refinement.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== Results ===================== -->
+    <div class="row mt-5">
+        <section class="col-lg-10 mx-auto" id="results">
+            <h2 class="section-title">Results</h2>
+            <div id="results-carousel" class="carousel slide carousel-dark" role="region" aria-label="Experimental results"
+                 aria-roledescription="carousel" tabindex="0">
+                <div class="carousel-inner">
+                    <figure class="carousel-item active">
+                        <figcaption>Registration performance across benchmarks</figcaption>
+                        <img src="static/images/registration-benchmark-comparison.png" width="2487" height="1252" loading="lazy"
+                             alt="Registration errors, recall and average rank on KITTI, nuScenes and their LaRot splits at 5° / 2 m and 1° / 10 cm.">
+                    </figure>
+                    <figure class="carousel-item">
+                        <figcaption>Registration performance by rotation angle</figcaption>
+                        <img src="static/images/registration-performance-by-rotation-angle.png" width="1747" height="1006" loading="lazy"
+                             alt="Errors and recall at 1° / 10 cm for scan pairs with relative rotations of 0–30°, 30–90° and 90–180°.">
+                    </figure>
+                    <figure class="carousel-item">
+                        <figcaption>Cross-dataset generalization</figcaption>
+                        <img src="static/images/cross-dataset-generalization-kitti-nuscenes.png" width="1188" height="1257" loading="lazy"
+                             alt="Models trained on KITTI are tested on nuScenes and LaRotNuScenes, and vice versa, without fine-tuning.">
+                    </figure>
+                    <figure class="carousel-item">
+                        <figcaption>Plug-and-play super-resolution refinement</figcaption>
+                        <img src="static/images/plug-and-play-super-resolution-refinement.png" width="1739" height="887" loading="lazy"
+                             alt="Registration performance for six baselines and PRISM with and without SRR on LaRotNuScenes and LaRotKITTI.">
+                    </figure>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#results-carousel" data-bs-slide="prev" aria-label="Previous result">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#results-carousel" data-bs-slide="next" aria-label="Next result">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#results-carousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Benchmark comparison"></button>
+                    <button type="button" data-bs-target="#results-carousel" data-bs-slide-to="1" aria-label="Rotation angle"></button>
+                    <button type="button" data-bs-target="#results-carousel" data-bs-slide-to="2" aria-label="Cross-dataset generalization"></button>
+                    <button type="button" data-bs-target="#results-carousel" data-bs-slide-to="3" aria-label="Super-resolution refinement"></button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===================== Citation ===================== -->
+    <div class="row mt-4">
+        <div class="col-md-10 mx-auto">
+            <h2 class="section-title" id="citation">Citation</h2>
+            <p>If you find this project useful for your research, please cite</p>
+            <div class="citation-block">
+                <button class="btn btn-sm btn-outline-secondary copy-btn" id="copy-bibtex" title="Copy BibTeX">
+                    <i class="fa-regular fa-copy"></i>
+                </button>
+<pre id="bibtex">@inproceedings{peng2027prism,
+  title  = {{PRISM}: Prompt-Queried Rotation-Equivariant Representations for Outdoor Point Cloud Registration under Large Rotations},
+  author = {Guohao Peng and Yichen Zhou and Heshan Li and Zhipeng Gu and Yanpu Yun and Yuanzhe Wang and Yufeng Yue and Danwei Wang},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== Acknowledgements ===================== -->
+    <div class="row mb-5">
+        <div class="col-md-10 mx-auto">
+            <h2 class="section-title" id="acknowledgements">Acknowledgements</h2>
+            <p>
+                We thank the authors of <a href="https://github.com/yaorz97/PARENet" target="_blank" rel="noopener">PARE-Net</a> for the open-source implementations that PRISM builds on.
+                We thank the <a href="https://yuvalh9.github.io/UMERegRobust/" target="_blank" rel="noopener">UMERegRobust</a> team for the project page template.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const resultsElement = document.getElementById('results-carousel');
+    const resultsSection = document.getElementById('results');
+    const resultsCarousel = new bootstrap.Carousel(resultsElement, { interval: 3000, pause: false });
+    resultsSection.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') resultsCarousel.pause();
+    });
+    resultsSection.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse') resultsCarousel.cycle();
+    });
+    if (!window.matchMedia('(any-hover: hover)').matches || !resultsSection.matches(':hover')) {
+        resultsCarousel.cycle();
+    }
+    document.getElementById('copy-bibtex').addEventListener('click', () => {
+        navigator.clipboard.writeText(document.getElementById('bibtex').innerText);
+    });
+</script>
+<script type="module" src="static/js/viewer.js"></script>
+<script type="module" src="static/js/radar.js"></script>
+<script type="module" src="static/js/benchmarks.js"></script>
+</body>
+</html>
