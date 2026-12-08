@@ -23,11 +23,10 @@
 </p>
 
 <p align="center">
-  <a href="https://ea510chan.github.io/PRISM/"><img src="assets/badges/project-page.svg" alt="Project Page"></a>
-  <a href="https://huggingface.co/Eachan/PRISM"><img src="assets/badges/weights.svg" alt="Weights on Hugging Face"></a>
-  <a href="https://huggingface.co/datasets/Eachan/PRISM-datasets"><img src="assets/badges/datasets.svg" alt="Datasets on Hugging Face"></a>
-  <a href="https://arxiv.org/abs/2612.11085"><img src="assets/badges/arxiv.svg" alt="arXiv 2612.11085"></a>
-  <img src="assets/badges/paper.svg" alt="Paper (coming soon)">
+  <a href="https://ea510chan.github.io/PRISM/"><img src="assets/badges/project-page.png" alt="Project Page" height="42"></a>
+  <a href="https://arxiv.org/abs/2612.11085"><img src="assets/badges/arxiv.png" alt="arXiv 2612.11085" height="42"></a>
+  <a href="https://huggingface.co/Eachan/PRISM"><img src="assets/badges/weights.png" alt="Weights on Hugging Face" height="42"></a>
+  <a href="https://huggingface.co/datasets/Eachan/PRISM-datasets"><img src="assets/badges/datasets.png" alt="Datasets on Hugging Face" height="42"></a>
 </p>
 
 <p align="center">
