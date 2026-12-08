@@ -1,0 +1,142 @@
+{
+  "train": {
+    "num_workers": 12,
+    "point_limit": 30000,
+    "use_augmentation": true,
+    "augmentation_noise": 0.01,
+    "augmentation_min_scale": 0.8,
+    "augmentation_max_scale": 1.1,
+    "augmentation_shift": 2.0,
+    "augmentation_rotation": 1.0,
+    "max_coarse_points": 700
+  },
+  "test": {
+    "num_workers": 8,
+    "point_limit": 30000
+  },
+  "eval": {
+    "acceptance_overlap": 0.0,
+    "acceptance_radius": 1.0,
+    "rre_threshold": 5.0,
+    "rte_threshold": 2.0,
+    "recall_at_n": [
+      1,
+      2,
+      3,
+      5,
+      10,
+      20
+    ],
+    "precision_at_n": [
+      20,
+      50,
+      100,
+      200,
+      500,
+      1000
+    ]
+  },
+  "optim": {
+    "lr": 0.0001,
+    "lr_decay": 0.95,
+    "lr_decay_steps": 4,
+    "weight_decay": 1e-06,
+    "grad_acc_steps": 1
+  },
+  "backbone": {
+    "num_stages": 4,
+    "num_neighbors": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "init_voxel_size": 0.3,
+    "subsample_ratio": 2.5,
+    "kernel_size": 4,
+    "share_nonlinearity": false,
+    "conv_way": "edge_conv",
+    "use_xyz": true,
+    "init_dim": 96,
+    "output_dim": 64
+  },
+  "model": {
+    "ground_truth_matching_radius": 0.6,
+    "num_points_in_node": 100,
+    "node_radius": 5,
+    "exclusive_nn_per_node": true
+  },
+  "coarse_matching": {
+    "num_targets": 128,
+    "overlap_threshold": 0.3,
+    "num_correspondences": 256,
+    "dual_normalization": true
+  },
+  "geotransformer": {
+    "input_dim": 768,
+    "hidden_dim": 96,
+    "output_dim": 128,
+    "num_heads": 4,
+    "blocks": [
+      "self",
+      "cross",
+      "self",
+      "cross",
+      "self",
+      "cross"
+    ],
+    "sigma_d": 4.8,
+    "sigma_a": 15,
+    "angle_k": 3,
+    "reduction_a": "max"
+  },
+  "patch_re_desc": {
+    "input_dim": 63,
+    "re_dim": 3,
+    "num_queries": 8,
+    "num_heads": 1
+  },
+  "consistency_filter": {
+    "sigma_d": 1.0
+  },
+  "fine_matching": {
+    "topk": 2,
+    "acceptance_radius": 0.6,
+    "confidence_threshold": 0.005
+  },
+  "fine_point_matching": {
+    "input_dim": 63,
+    "num_neighbors": 6,
+    "acceptance_radius": 0.6
+  },
+  "coarse_loss": {
+    "positive_margin": 0.1,
+    "negative_margin": 1.4,
+    "positive_optimal": 0.1,
+    "negative_optimal": 1.4,
+    "log_scale": 40,
+    "positive_overlap": 0.1
+  },
+  "fine_loss": {
+    "positive_radius": 0.6,
+    "negative_radius": 1.2,
+    "positive_margin": 0.1,
+    "negative_margin": 1.4
+  },
+  "node_re_loss": {
+    "positive_overlap": 0.3,
+    "negative_overlap": 0.01,
+    "positive_margin": 0.01,
+    "negative_margin": 1.4
+  },
+  "loss": {
+    "weight_coarse_loss": 1.0,
+    "weight_fine_ri_loss": 1.0,
+    "weight_fine_re_loss": 1.0,
+    "weight_node_re_loss": 1.0
+  },
+  "training_run": {
+    "dataset": "nuscenes",
+    "target_epoch": 83
+  }
+}

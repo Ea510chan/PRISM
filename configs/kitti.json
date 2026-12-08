@@ -1,0 +1,76 @@
+{
+  "test": {
+    "num_workers": 8,
+    "point_limit": 30000
+  },
+  "backbone": {
+    "num_stages": 4,
+    "num_neighbors": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "init_voxel_size": 0.3,
+    "subsample_ratio": 2.5,
+    "kernel_size": 4,
+    "share_nonlinearity": false,
+    "conv_way": "edge_conv",
+    "use_xyz": true,
+    "init_dim": 96,
+    "output_dim": 64
+  },
+  "model": {
+    "ground_truth_matching_radius": 0.6,
+    "num_points_in_node": 100,
+    "node_radius": 5,
+    "exclusive_nn_per_node": true
+  },
+  "coarse_matching": {
+    "num_targets": 128,
+    "overlap_threshold": 0.3,
+    "num_correspondences": 512,
+    "dual_normalization": true
+  },
+  "geotransformer": {
+    "input_dim": 768,
+    "hidden_dim": 96,
+    "output_dim": 128,
+    "num_heads": 4,
+    "blocks": [
+      "self",
+      "cross",
+      "self",
+      "cross",
+      "self",
+      "cross"
+    ],
+    "sigma_d": 4.8,
+    "sigma_a": 15,
+    "angle_k": 3,
+    "reduction_a": "max"
+  },
+  "patch_re_desc": {
+    "input_dim": 63,
+    "re_dim": 3,
+    "num_queries": 8,
+    "num_heads": 1
+  },
+  "consistency_filter": {
+    "sigma_d": 1.0
+  },
+  "fine_matching": {
+    "topk": 2,
+    "acceptance_radius": 0.6,
+    "confidence_threshold": 0.005,
+    "icp_acceptance_list": [
+      0.3,
+      0.1
+    ]
+  },
+  "fine_point_matching": {
+    "input_dim": 63,
+    "num_neighbors": 6,
+    "acceptance_radius": 0.6
+  }
+}

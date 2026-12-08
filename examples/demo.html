@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISM registration demo</title>
+<link rel="icon" href="/prism.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<style>
+  /* Colors and type follow the PRISM project page. */
+  :root { --ink: #203654; --secondary: #50647b; --accent: #2866b2; --accent-dark: #214e89;
+          --line: #d7e7f4; --surface: #f5fbff; --selected-bg: #dff3ff; --selected-border: #79b9e8;
+          --error: #b42318; --cloud-reference: #1f77b4; --cloud-source: #ff7f0e; --truth: #ba3e9b;
+          --prism-wash: linear-gradient(110deg, #e3f8ff, #f5f8ff 55%, #fff1fa); }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; line-height: 1.5;
+         background: radial-gradient(ellipse at 15% 0, #dcf6ff, transparent 64%) top / 100% 30rem no-repeat,
+                     radial-gradient(ellipse at 88% 0, #faeaff, transparent 62%) top / 100% 26rem no-repeat, white; }
+  main { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent-dark); text-decoration: underline; }
+
+  header { margin: clamp(1.75rem, 4vw, 3rem) auto 1.75rem; text-align: center; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: .25em; margin: 0;
+           font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 750; letter-spacing: -.035em; line-height: 1;
+           color: #315b88; }
+  .brand img { width: 1.25em; height: auto; }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .brand span { background-image: linear-gradient(90deg, #42d1ff, #8ab2ff 25%, #ea89ff 50%, #8ab2ff 75%, #42d1ff);
+                  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .brand span { animation: prism-color-flow 4s ease-in-out infinite alternate; }
+  }
+  @keyframes prism-color-flow { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+  .tagline { display: inline-block; margin: 1rem auto .8rem; padding: .2em .85em; border: 1px solid #c8deef;
+             border-radius: 2rem; background: var(--prism-wash); color: var(--secondary); font-size: 1.15rem; }
+  .tagline strong { color: var(--accent-dark); }
+  .intro { max-width: 44rem; margin: 0 auto; color: var(--secondary); }
+  /* Link buttons match the project page. */
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.25rem; }
+  .links a { display: inline-flex; align-items: center; gap: .35rem; padding: .42rem .95rem; border: 1px solid var(--accent);
+             border-radius: 2rem; background: var(--accent); color: #fff; font-size: 1rem; line-height: 1.5;
+             transition: background .15s, border-color .15s; }
+  .links a:hover { border-color: var(--accent-dark); background: var(--accent-dark); color: #fff; text-decoration: none; }
+  .links a.bibtex { border-color: #daccf1; background: #f5efff; color: #583875; }
+  .links a.bibtex:hover { border-color: #ab8dc4; background: #eee4fb; color: #43275c; }
+
+  .card { padding: 1.25rem; border: 1px solid var(--line); border-radius: 1rem; background: rgba(255, 255, 255, .85);
+          box-shadow: 0 .4rem 1.5rem rgba(40, 102, 178, .06); }
+  h2 { display: flex; align-items: center; gap: .55rem; margin: 0 0 1rem; font-size: 1.15rem; font-weight: 700; }
+  h2 .step { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+             background: var(--prism-wash); border: 1px solid #c8deef; color: var(--accent-dark); font-size: .85rem; }
+  h3 { margin: 1.5rem 0 .6rem; font-size: 1rem; font-weight: 700; }
+
+  .files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .field-label { display: flex; align-items: center; gap: .45rem; margin-bottom: .4rem; font-size: .9rem; font-weight: 650; }
+  .field-label em { margin-left: auto; color: var(--secondary); font-size: .78rem; font-style: normal; font-weight: 400; }
+  .swatch { width: .7rem; height: .7rem; border-radius: 50%; }
+  .drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          gap: .2rem; min-height: 7.5rem; padding: .9rem; border: 1.5px dashed var(--selected-border);
+          border-radius: .8rem; background: var(--surface); text-align: center; transition: background .15s, border-color .15s; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--selected-bg); }
+  .drop.filled { border-style: solid; background: #fff; }
+  .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop input:focus-visible + svg { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: .3rem; }
+  .drop svg { width: 1.6rem; height: 1.6rem; color: var(--accent); }
+  .drop-file { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .drop small { color: var(--secondary); font-size: .78rem; }
+  .clear { position: absolute; top: .4rem; right: .4rem; z-index: 1; width: 1.5rem; height: 1.5rem; padding: 0;
+           border: 0; border-radius: 50%; background: var(--line); color: var(--ink); font-size: 1rem; line-height: 1;
+           cursor: pointer; }
+  .clear:hover { background: var(--selected-border); }
+
+  .settings { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.5rem; margin-top: 1.25rem;
+              padding-top: 1.1rem; border-top: 1px solid var(--line); }
+  .settings label { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; font-weight: 650; }
+  .settings small { color: var(--secondary); font-size: .78rem; font-weight: 400; }
+  select, input[type=number] { min-width: 11rem; height: 2.4rem; padding: 0 .6rem; border: 1px solid var(--line); border-radius: .5rem;
+                               background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
+  select:focus, input[type=number]:focus { outline: 2px solid var(--selected-border); border-color: var(--accent); }
+  .run { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
+  button.primary, button.secondary { display: inline-flex; align-items: center; gap: .5rem; padding: .6rem 1.5rem;
+         border-radius: 2rem; font: inherit; font-weight: 700; cursor: pointer; transition: background .15s; }
+  button.primary { border: 0; background: var(--accent); color: #fff; box-shadow: 0 .25rem .8rem rgba(40, 102, 178, .25); }
+  button.primary:hover { background: var(--accent-dark); }
+  button.primary:disabled { opacity: .7; cursor: progress; }
+  button.secondary { border: 1px solid var(--selected-border); background: #fff; color: var(--accent-dark); }
+  button.secondary:hover { background: var(--selected-bg); }
+  .spinner { display: none; width: 1rem; height: 1rem; border: 2px solid rgba(255, 255, 255, .45);
+             border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  button:disabled .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #status { color: var(--secondary); font-size: .9rem; }
+  #status.error { color: var(--error); }
+
+  #result { margin-top: 1.5rem; }
+  #result[hidden] { display: none; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: -.4rem 0 .9rem;
+            color: var(--secondary); font-size: .875rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+  .legend .hint { margin-left: auto; }
+  #viewer { --gap: .75rem; position: relative; display: flex; flex-wrap: wrap; justify-content: center;
+            gap: var(--gap); isolation: isolate; }
+  #viewer canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  figure { flex: 0 0 calc((100% - 2 * var(--gap)) / 3); display: flex; flex-direction: column; min-width: 0;
+           margin: 0; border: 1px solid var(--line); border-radius: .8rem; overflow: hidden; background: #fff; }
+  .view { aspect-ratio: 1.25; cursor: grab; touch-action: none; }
+  .view:active { cursor: grabbing; }
+  figcaption { flex: 1; padding: .5rem .65rem; border-top: 1px solid var(--line); background: var(--surface);
+               color: var(--secondary); font-size: .875rem; }
+  .name { display: block; color: var(--ink); font-weight: 650; }
+  dl { display: flex; gap: 1.5rem; margin: .4rem 0 0; padding-top: .35rem; border-top: 1px solid var(--line); }
+  dt { font-size: .75rem; letter-spacing: .04em; }
+  dd { margin: 0; color: var(--ink); font-size: 1.25rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+  .transform { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
+  pre { flex: 1 1 26rem; margin: 0; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .8rem;
+        background: var(--surface); font-size: .85rem; overflow-x: auto; }
+
+  footer { margin-top: 3rem; padding: 1.5rem; border-top: 1px solid var(--line); text-align: center;
+           color: var(--secondary); font-size: .85rem; }
+  footer p { margin: .25rem 0; }
+  footer img { width: 1.1rem; height: auto; vertical-align: -.2rem; margin-right: .3rem; }
+  @media (max-width: 760px) {
+    .files { grid-template-columns: 1fr; }
+    figure { flex-basis: 100%; }
+    .run { margin-left: 0; }
+    .legend .hint { margin-left: 0; }
+  }
+</style>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                 "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<main>
+<header>
+  <h1 class="brand"><img src="/prism.png" width="512" height="512" alt=""><span>PRISM</span></h1>
+  <p class="tagline">Interactive <strong>registration demo</strong></p>
+  <p class="intro">Upload a source and a reference scan. PRISM estimates the rigid pose that maps the source into the reference frame and shows the alignment in synchronized 3D views.</p>
+  <nav class="links">
+    <a href="https://ea510chan.github.io/PRISM/" target="_blank" rel="noopener"><i class="fa-solid fa-globe" aria-hidden="true"></i> Project page</a>
+    <a href="https://arxiv.org/abs/2612.11085" target="_blank" rel="noopener"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+    <a href="https://github.com/Ea510chan/PRISM" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+    <a href="https://huggingface.co/Eachan/PRISM" target="_blank" rel="noopener" aria-label="Weights on Hugging Face"><span aria-hidden="true">🤗</span> Weights</a>
+    <a href="https://huggingface.co/datasets/Eachan/PRISM-datasets" target="_blank" rel="noopener" aria-label="Datasets on Hugging Face"><span aria-hidden="true">🤗</span> Datasets</a>
+    <a class="bibtex" href="https://ea510chan.github.io/PRISM/#citation" target="_blank" rel="noopener"><i class="fa-solid fa-quote-right" aria-hidden="true"></i> BibTeX</a>
+  </nav>
+</header>
+
+<form id="form" class="card">
+  <h2><span class="step">1</span>Upload scans</h2>
+  <div class="files">
+    <div>
+      <span class="field-label"><i class="swatch" style="background: var(--cloud-source)"></i>Source scan<em>required</em></span>
+      <label class="drop">
+        <input type="file" name="source" accept=".npy,.bin,.ply,.pcd,.xyz" required>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span class="drop-file" data-empty="Choose or drop a file">Choose or drop a file</span>
+        <small>.npy (N × 3), KITTI .bin, .ply, .pcd, .xyz</small>
+      </label>
+    </div>
+    <div>
+      <span class="field-label"><i class="swatch" style="background: var(--cloud-reference)"></i>Reference scan<em>required</em></span>
+      <label class="drop">
+        <input type="file" name="reference" accept=".npy,.bin,.ply,.pcd,.xyz" required>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span class="drop-file" data-empty="Choose or drop a file">Choose or drop a file</span>
+        <small>Same formats as the source</small>
+      </label>
+    </div>
+    <div>
+      <span class="field-label"><i class="swatch" style="background: var(--truth)"></i>Ground-truth pose<em>optional</em></span>
+      <label class="drop">
+        <input type="file" name="ground_truth" accept=".txt,.npy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span class="drop-file" data-empty="Choose or drop a file">Choose or drop a file</span>
+        <small>4 × 4 source-to-reference pose, .txt or .npy</small>
+      </label>
+    </div>
+  </div>
+  <div class="settings">
+    <label>Model
+      <select name="dataset">
+        <option value="kitti">KITTI</option>
+        <option value="nuscenes">nuScenes</option>
+      </select>
+      <small>Checkpoint in <code>weights/</code></small>
+    </label>
+    <label>Voxel size (m)
+      <input type="number" name="voxel_size" value="0.3" min="0" step="0.05">
+      <small>Benchmarks use 0.3; 0 keeps points as uploaded</small>
+    </label>
+    <div class="run">
+      <span id="status" role="status"></span>
+      <button type="submit" class="primary" id="register"><i class="spinner" aria-hidden="true"></i>Register</button>
+    </div>
+  </div>
+</form>
+
+<section id="result" class="card" hidden>
+  <h2><span class="step">2</span>Result</h2>
+  <div class="legend">
+    <span><i class="swatch" style="background: var(--cloud-reference)"></i>Reference</span>
+    <span><i class="swatch" style="background: var(--cloud-source)"></i>Source</span>
+    <span class="hint">Views rotate together when idle. Drag to rotate; scroll or pinch to zoom.</span>
+  </div>
+  <div id="viewer"></div>
+  <h3>Estimated source-to-reference transform</h3>
+  <div class="transform">
+    <pre id="matrix"></pre>
+    <button type="button" class="secondary" id="download">Download transform.json</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><img src="/prism.png" width="512" height="512" alt="">PRISM: Prompt-Queried Rotation-Equivariant Representations for Outdoor Point Cloud Registration under Large Rotations · AAAI 2027</p>
+  <p>© 2026 PRISM contributors · Code released under the <a href="https://github.com/Ea510chan/PRISM/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></p>
+</footer>
+
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const form = document.getElementById('form');
+const button = document.getElementById('register');
+const status = document.getElementById('status');
+const result = document.getElementById('result');
+const grid = document.getElementById('viewer');
+const style = getComputedStyle(document.documentElement);
+
+// File pickers show the chosen name, highlight while a file is dragged over them and can be cleared.
+for (const drop of document.querySelectorAll('.drop')) {
+  const input = drop.querySelector('input');
+  const label = drop.querySelector('.drop-file');
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'clear';
+  clear.textContent = '×';
+  clear.setAttribute('aria-label', 'Remove file');
+  clear.hidden = true;
+  drop.append(clear);
+  const update = () => {
+    const file = input.files[0];
+    label.textContent = file ? file.name : label.dataset.empty;
+    drop.classList.toggle('filled', Boolean(file));
+    clear.hidden = !file;
+  };
+  input.addEventListener('change', update);
+  input.addEventListener('dragenter', () => drop.classList.add('over'));
+  for (const type of ['dragleave', 'drop']) input.addEventListener(type, () => drop.classList.remove('over'));
+  clear.addEventListener('click', event => {
+    event.preventDefault();
+    input.value = '';
+    update();
+  });
+}
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 5000);
+camera.up.set(0, 0, 1);
+const target = new THREE.Vector3();
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setClearColor(0xffffff, 0);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+grid.appendChild(renderer.domElement);
+
+let reference = null;
+let source = null;
+let panels = [];
+let idleSince = 0;
+let dragging = 0;
+let download = null;
+
+function readBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(',') + 1));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function points(encoded, color) {
+  const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bytes.buffer), 3));
+  const material = new THREE.PointsMaterial({ color, size: 1.4, sizeAttenuation: false });
+  const cloud = new THREE.Points(geometry, material);
+  cloud.matrixAutoUpdate = false;
+  return cloud;
+}
+
+function caption(title, content) {
+  const text = document.createElement('figcaption');
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = title;
+  text.append(name);
+  if (typeof content === 'string') {
+    text.append(content);
+    return text;
+  }
+  const list = document.createElement('dl');
+  for (const [label, value] of Object.entries(content)) {
+    const item = document.createElement('div');
+    const term = document.createElement('dt');
+    const reading = document.createElement('dd');
+    term.textContent = label;
+    reading.textContent = value;
+    item.append(term, reading);
+    list.append(item);
+  }
+  text.append(list);
+  return text;
+}
+
+function clearViewer() {
+  for (const { figure, controls } of panels) {
+    controls.dispose();
+    figure.remove();
+  }
+  panels = [];
+  for (const cloud of [reference, source]) {
+    if (!cloud) continue;
+    scene.remove(cloud);
+    cloud.geometry.dispose();
+    cloud.material.dispose();
+  }
+}
+
+// Every panel shares one camera; only the source pose and the viewport change.
+function show(data) {
+  clearViewer();
+  reference = points(data.ref, style.getPropertyValue('--cloud-reference').trim());
+  source = points(data.src, style.getPropertyValue('--cloud-source').trim());
+  scene.add(reference, source);
+
+  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const specs = [{ title: 'Input', pose: identity, content: data.truth
+    ? `Before registration; ground-truth rotation ${data.gt_rotation_deg.toFixed(1)}°`
+    : 'Before registration' }];
+  if (data.truth) specs.push({ title: 'Ground Truth', pose: data.truth.flat(), content: 'Source aligned by the ground-truth pose' });
+  specs.push({ title: 'PRISM', pose: data.transform.flat(), content: data.truth
+    ? { 'RRE': `${data.rre_deg.toFixed(2)}°`, 'RTE': `${data.rte_m.toFixed(3)} m` }
+    : 'Source aligned by the estimated pose' });
+
+  panels = specs.map(({ title, pose, content }) => {
+    const figure = document.createElement('figure');
+    const view = document.createElement('div');
+    view.className = 'view';
+    figure.append(view, caption(title, content));
+    grid.append(figure);
+    const controls = new OrbitControls(camera, view);
+    controls.target = target;
+    controls.autoRotateSpeed = 1;
+    controls.addEventListener('start', () => { dragging += 1; });
+    controls.addEventListener('end', () => { dragging -= 1; idleSince = performance.now(); });
+    return { figure, view, controls, pose: new THREE.Matrix4().set(...pose) };
+  });
+
+  reference.geometry.computeBoundingSphere();
+  const { center, radius } = reference.geometry.boundingSphere;
+  target.copy(center);
+  camera.position.set(-0.65, -1, 0.85).normalize().multiplyScalar(radius * 1.65).add(center);
+  camera.near = radius / 1000;
+  camera.far = radius * 50;
+  idleSince = performance.now();
+
+  document.getElementById('matrix').textContent = data.transform
+    .map(row => row.map(value => value.toFixed(6).padStart(12)).join(' ')).join('\n');
+  download = { transform: data.transform };
+  for (const key of ['rre_deg', 'rte_m']) if (key in data) download[key] = data[key];
+  result.hidden = false;
+}
+
+document.getElementById('download').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(download, null, 2) + '\n'], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'transform.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const fields = new FormData(form);
+  const files = {};
+  for (const key of ['source', 'reference', 'ground_truth']) {
+    const file = fields.get(key);
+    if (file && file.size) files[key] = { name: file.name, data: await readBase64(file) };
+  }
+  button.disabled = true;
+  status.className = '';
+  status.textContent = 'Registering… the first run of each model also loads its checkpoint.';
+  try {
+    const response = await fetch('/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files, dataset: fields.get('dataset'), voxel_size: Number(fields.get('voxel_size')) }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    show(data);
+    status.textContent = `Registered ${source.geometry.attributes.position.count} source and `
+      + `${reference.geometry.attributes.position.count} reference points.`;
+  } catch (error) {
+    status.className = 'error';
+    status.textContent = `Registration failed: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let previous = null;
+function render(time) {
+  requestAnimationFrame(render);
+  if (!panels.length) return;
+  const rotate = !dragging && !reducedMotion.matches && time - idleSince > 1500;
+  const controls = panels[0].controls;
+  controls.autoRotate = rotate;
+  controls.update(previous === null ? 0 : Math.min((time - previous) / 1000, 0.1));
+  previous = time;
+  const bounds = grid.getBoundingClientRect();
+  const size = renderer.getSize(new THREE.Vector2());
+  if (size.x !== bounds.width || size.y !== bounds.height) renderer.setSize(bounds.width, bounds.height, false);
+  renderer.setScissorTest(false);
+  renderer.clear();
+  renderer.setScissorTest(true);
+  for (const { view, pose } of panels) {
+    const rect = view.getBoundingClientRect();
+    const x = rect.left - bounds.left;
+    const y = bounds.bottom - rect.bottom;
+    renderer.setViewport(x, y, rect.width, rect.height);
+    renderer.setScissor(x, y, rect.width, rect.height);
+    camera.aspect = rect.width / rect.height;
+    camera.updateProjectionMatrix();
+    source.matrix.copy(pose);
+    source.matrixWorldNeedsUpdate = true;
+    renderer.render(scene, camera);
+  }
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
